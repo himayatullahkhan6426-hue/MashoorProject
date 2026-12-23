@@ -39,4 +39,15 @@ db.version(4).stores({
   appSettings: "&key",
 });
 
+// Version 5: Daily business expenses entered from the dashboard.
+db.version(5).stores({
+  areas: "id, &client_id, server_id, name, area_type, is_active",
+  shops: "id, &client_id, server_id, area_id, shop_name, is_active",
+  adjustments:
+    "id, &operation_id, shop_id, adjustment_type, adjustment_date",
+  expenses: "id, &expense_date",
+  meta: "&key",
+  appSettings: "&key",
+});
+
 export default db;

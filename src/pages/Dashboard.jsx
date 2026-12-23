@@ -6,6 +6,7 @@ import {
   Wallet,
   TrendingUp,
   Banknote,
+  ReceiptText,
   RefreshCw,
   LayoutDashboard,
   Clock,
@@ -112,7 +113,7 @@ function formatTransactionTime(item) {
 // MONTHLY HISTORY CALCULATION
 // ==========================================
 
-function buildMonthlyHistory(adjustments, selectedMonth) {
+function buildMonthlyHistory(adjustments, expenses, selectedMonth) {
   const [year, month] = selectedMonth.split("-").map(Number);
 
   if (!year || !month || month < 1 || month > 12) {
@@ -121,6 +122,7 @@ function buildMonthlyHistory(adjustments, selectedMonth) {
       totalSale: 0,
       totalReceived: 0,
       difference: 0,
+      totalExpense: 0,
     };
   }
 
@@ -139,6 +141,7 @@ function buildMonthlyHistory(adjustments, selectedMonth) {
       date: dateKey,
       sale: 0,
       received: 0,
+      expense: 0,
     };
   }
 
@@ -162,6 +165,14 @@ function buildMonthlyHistory(adjustments, selectedMonth) {
     }
   });
 
+  expenses.forEach((item) => {
+    const recordDate = getRecordDate(item.expense_date);
+
+    if (dailyTotals[recordDate]) {
+      dailyTotals[recordDate].expense += Number(item.amount || 0);
+    }
+  });
+
   const days = Object.values(dailyTotals).reverse();
 
   const totalSale = days.reduce(
@@ -174,11 +185,17 @@ function buildMonthlyHistory(adjustments, selectedMonth) {
     0
   );
 
+  const totalExpense = days.reduce(
+    (total, day) => total + day.expense,
+    0
+  );
+
   return {
     days,
     totalSale,
     totalReceived,
     difference: totalSale - totalReceived,
+    totalExpense,
   };
 }
 
@@ -223,12 +240,16 @@ function Dashboard() {
     totalUnpaid: 0,
     todaySale: 0,
     todayReceived: 0,
+    monthExpense: 0,
   });
 
   const [todayAdded, setTodayAdded] = useState([]);
   const [todayPayments, setTodayPayments] = useState([]);
 
   const [allAdjustments, setAllAdjustments] = useState([]);
+  const [allExpenses, setAllExpenses] = useState([]);
+  const [expenseInputs, setExpenseInputs] = useState({});
+  const [savingExpenseDate, setSavingExpenseDate] = useState("");
   const [selectedMonth, setSelectedMonth] = useState(
     getCurrentMonth()
   );
@@ -243,10 +264,11 @@ function Dashboard() {
 
       const today = getTodayDate();
 
-      const [areas, shops, adjustments] = await Promise.all([
+      const [areas, shops, adjustments, expenses] = await Promise.all([
         db.areas.toArray(),
         getLocalShops(),
         db.adjustments.toArray(),
+        db.expenses.toArray(),
       ]);
 
       const activeAreas = areas.filter(
@@ -290,6 +312,10 @@ function Dashboard() {
         0
       );
 
+      const monthExpense = expenses
+        .filter((item) => getRecordDate(item.expense_date).startsWith(getCurrentMonth()))
+        .reduce((total, item) => total + Number(item.amount || 0), 0);
+
       function addShopName(item) {
         const shop = shops.find(
           (shopItem) =>
@@ -311,6 +337,7 @@ function Dashboard() {
         totalUnpaid,
         todaySale,
         todayReceived,
+        monthExpense,
       });
 
       setTodayAdded(addedRecords.map(addShopName));
@@ -318,6 +345,7 @@ function Dashboard() {
 
       // All historical records are retained for monthly reports.
       setAllAdjustments(adjustments);
+      setAllExpenses(expenses);
     } catch (err) {
       console.error("Dashboard loading error:", err);
       setError(err.message || "Unable to load dashboard.");
@@ -353,8 +381,44 @@ function Dashboard() {
 
   const monthlyHistory = buildMonthlyHistory(
     allAdjustments,
+    allExpenses,
     selectedMonth
   );
+
+  async function saveDailyExpense(date) {
+    const rawAmount = expenseInputs[date] ?? "";
+    const amount = Number(rawAmount);
+
+    if (rawAmount === "" || !Number.isFinite(amount) || amount < 0) {
+      setError("Please enter a valid daily expense amount.");
+      return;
+    }
+
+    try {
+      setSavingExpenseDate(date);
+      setError("");
+
+      const existing = allExpenses.find(
+        (item) => getRecordDate(item.expense_date) === date
+      );
+      const now = new Date().toISOString();
+
+      await db.expenses.put({
+        id: existing?.id || crypto.randomUUID(),
+        expense_date: date,
+        amount,
+        created_at: existing?.created_at || now,
+        updated_at: now,
+      });
+
+      await loadDashboard();
+    } catch (err) {
+      console.error("Daily expense saving error:", err);
+      setError(err.message || "Unable to save daily expense.");
+    } finally {
+      setSavingExpenseDate("");
+    }
+  }
 
   function renderHistory(records, type) {
     const isAdded = type === "ADD";
@@ -482,7 +546,7 @@ function Dashboard() {
             <div>
               <h2>Monthly History</h2>
               <p>
-                Daily sales and received payments for each month.
+                Daily sales, received payments, and business expenses.
               </p>
             </div>
           </div>
@@ -539,6 +603,16 @@ function Dashboard() {
             </strong>
             <small>Sale minus received</small>
           </div>
+
+          <div className="monthly-summary-card monthly-expense-summary">
+            <span>Monthly Expense</span>
+            <strong>
+              {loading
+                ? "..."
+                : formatRupees(monthlyHistory.totalExpense)}
+            </strong>
+            <small>Daily expenses entered below</small>
+          </div>
         </div>
 
         <div className="monthly-history-table-wrapper">
@@ -549,19 +623,20 @@ function Dashboard() {
                 <th>Sale</th>
                 <th>Received</th>
                 <th>Difference</th>
+                <th>Daily Expense</th>
               </tr>
             </thead>
 
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="4" className="monthly-table-message">
+                  <td colSpan="5" className="monthly-table-message">
                     Loading monthly history...
                   </td>
                 </tr>
               ) : monthlyHistory.days.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="monthly-table-message">
+                  <td colSpan="5" className="monthly-table-message">
                     No monthly history available.
                   </td>
                 </tr>
@@ -598,6 +673,36 @@ function Dashboard() {
                       >
                         {formatRupees(difference)}
                       </td>
+
+                      <td>
+                        <div className="daily-expense-entry">
+                          <input
+                            type="number"
+                            min="0"
+                            step="1"
+                            inputMode="decimal"
+                            aria-label={`Expense for ${day.date}`}
+                            value={
+                              expenseInputs[day.date] ??
+                              (day.expense ? String(day.expense) : "")
+                            }
+                            placeholder="Rs. 0"
+                            onChange={(event) =>
+                              setExpenseInputs((current) => ({
+                                ...current,
+                                [day.date]: event.target.value,
+                              }))
+                            }
+                          />
+                          <button
+                            type="button"
+                            onClick={() => saveDailyExpense(day.date)}
+                            disabled={savingExpenseDate === day.date}
+                          >
+                            {savingExpenseDate === day.date ? "Saving..." : "Save"}
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })
@@ -612,14 +717,15 @@ function Dashboard() {
                 <td>
                   {formatRupees(monthlyHistory.difference)}
                 </td>
+                <td>{formatRupees(monthlyHistory.totalExpense)}</td>
               </tr>
             </tfoot>
           </table>
         </div>
 
         <div className="monthly-history-note">
-          Daily totals are calculated from your saved transaction records.
-          Days without transactions are also included.
+          Enter each day's business expenses (such as transport) and save them.
+          All amounts are stored locally and included in your backup.
         </div>
       </section>
     );
@@ -774,6 +880,29 @@ function Dashboard() {
             </h2>
 
             <span>Total payments received today</span>
+          </div>
+        </div>
+
+        {/* RUNNING MONTH EXPENSE */}
+        <div className="dashboard-financial-card expense-card">
+          <div className="dashboard-financial-top">
+            <div className="dashboard-financial-icon">
+              <ReceiptText size={22} />
+            </div>
+
+            <span className="dashboard-financial-tag">
+              This Month
+            </span>
+          </div>
+
+          <div className="dashboard-financial-content">
+            <p>Monthly Expense</p>
+
+            <h2>
+              {loading ? "..." : formatRupees(stats.monthExpense)}
+            </h2>
+
+            <span>Total daily expenses entered this month</span>
           </div>
         </div>
       </div>

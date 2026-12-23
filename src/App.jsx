@@ -66,21 +66,13 @@ function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
+            
               <Route path="/" element={<Dashboard />} />
-
               <Route path="/areas" element={<Areas />} />
-
-              <Route
-                path="/areas/:areaId/shops"
-                element={<AreaShops />}
-              />
-
-              <Route
-                path="/area/:shopId"
-                element={<ShopDashboard />}
-              />
-
+              <Route path="/areas/:areaId/shops" element={<AreaShops />} />
+              <Route path="/area/:shopId" element={<ShopDashboard />} />
               <Route path="/documents" element={<Documents />} />
+              
             </Route>
           </Route>
 

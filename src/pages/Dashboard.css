@@ -89,7 +89,7 @@
 
 .dashboard-overview {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
 }
@@ -324,6 +324,22 @@
 
 .received-card .dashboard-financial-content h2 {
   color: #258a55;
+}
+
+/* MONTHLY EXPENSE */
+
+.expense-card .dashboard-financial-icon {
+  background: #fff4e5;
+  color: #d9851b;
+}
+
+.expense-card .dashboard-financial-tag {
+  background: #fff4e5;
+  color: #bd7317;
+}
+
+.expense-card .dashboard-financial-content h2 {
+  color: #bd7317;
 }
 
 /* HISTORY HEADING */
@@ -656,7 +672,7 @@
 
 .monthly-summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 13px;
   margin-bottom: 21px;
 }
@@ -716,6 +732,15 @@
   color: #258a55;
 }
 
+.monthly-expense-summary {
+  background: #fff9ef;
+  border-color: #f9e6c4;
+}
+
+.monthly-expense-summary strong {
+  color: #bd7317;
+}
+
 /* MONTHLY TABLE */
 
 .monthly-history-table-wrapper {
@@ -727,7 +752,7 @@
 
 .monthly-history-table {
   width: 100%;
-  min-width: 570px;
+  min-width: 750px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -783,6 +808,45 @@
 .monthly-negative-value {
   color: #d76548 !important;
   font-weight: 650;
+}
+
+.daily-expense-entry {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.daily-expense-entry input {
+  width: 88px;
+  padding: 7px 8px;
+  border: 1px solid #f0d9ad;
+  border-radius: 7px;
+  outline: none;
+  color: #6e4813;
+  font: inherit;
+  font-size: 11px;
+}
+
+.daily-expense-entry input:focus {
+  border-color: #d9851b;
+  box-shadow: 0 0 0 3px rgba(217, 133, 27, 0.12);
+}
+
+.daily-expense-entry button {
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: #d9851b;
+  color: #fff;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.daily-expense-entry button:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 .monthly-history-table tfoot td {
