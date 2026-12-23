@@ -837,6 +837,30 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* RUNNING MONTH EXPENSE */}
+        <div className="dashboard-financial-card expense-card">
+          <div className="dashboard-financial-top">
+            <div className="dashboard-financial-icon">
+              <ReceiptText size={22} />
+            </div>
+
+            <span className="dashboard-financial-tag">
+              This Month
+            </span>
+          </div>
+
+          <div className="dashboard-financial-content">
+            <p>Monthly Expense</p>
+
+            <h2>
+              {loading ? "..." : formatRupees(stats.monthExpense)}
+            </h2>
+
+            <span>Total daily expenses entered this month</span>
+          </div>
+        </div>
+        
+
         {/* TODAY'S SALE */}
         <div className="dashboard-financial-card sale-card">
           <div className="dashboard-financial-top">
@@ -860,6 +884,7 @@ function Dashboard() {
           </div>
         </div>
 
+
         {/* TODAY'S RECEIVED */}
         <div className="dashboard-financial-card received-card">
           <div className="dashboard-financial-top">
@@ -880,29 +905,6 @@ function Dashboard() {
             </h2>
 
             <span>Total payments received today</span>
-          </div>
-        </div>
-
-        {/* RUNNING MONTH EXPENSE */}
-        <div className="dashboard-financial-card expense-card">
-          <div className="dashboard-financial-top">
-            <div className="dashboard-financial-icon">
-              <ReceiptText size={22} />
-            </div>
-
-            <span className="dashboard-financial-tag">
-              This Month
-            </span>
-          </div>
-
-          <div className="dashboard-financial-content">
-            <p>Monthly Expense</p>
-
-            <h2>
-              {loading ? "..." : formatRupees(stats.monthExpense)}
-            </h2>
-
-            <span>Total daily expenses entered this month</span>
           </div>
         </div>
       </div>
