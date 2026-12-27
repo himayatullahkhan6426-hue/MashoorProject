@@ -917,12 +917,14 @@ function Dashboard() {
         </div>
       </div>
 
-      {renderHistory(todayAdded, "ADD")}
-
-      {renderHistory(todayPayments, "SUBTRACT")}
+      <div className="dashboard-activity-grid">
+        {renderHistory(todayAdded, "ADD")}
+        {renderHistory(todayPayments, "SUBTRACT")}
+      </div>
 
       {/* MONTHLY HISTORY */}
       {renderMonthlyHistory()}
+
     </div>
   );
 }

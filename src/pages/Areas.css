@@ -294,25 +294,37 @@
 
 .areas-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
 }
 
 .area-card {
+  position: relative;
   min-width: 0;
-  padding: 20px;
+  padding: 15px;
+  overflow: hidden;
   border: 1px solid #e2eaf4;
-  border-radius: 13px;
+  border-radius: 12px;
   background: #fff;
-  box-shadow: 0 3px 12px rgba(30, 64, 110, 0.045);
+  box-shadow: 0 3px 10px rgba(30, 64, 110, 0.04);
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .area-card:hover {
   border-color: #93c5fd;
-  box-shadow: 0 8px 23px rgba(37, 99, 235, 0.09);
-  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(37, 99, 235, 0.1);
+  transform: translateY(-2px);
+}
+
+.area-card::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+  content: "";
 }
 
 .area-card-top {
@@ -320,15 +332,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 19px;
+  margin-bottom: 13px;
 }
 
 .area-card-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 45px;
-  height: 45px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
   border-radius: 12px;
   background: #eff6ff;
@@ -345,8 +357,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border: 1px solid #e5eaf1;
   border-radius: 8px;
   background: #f8fafc;
@@ -368,18 +380,18 @@
 }
 
 .area-card h3 {
-  margin: 0 0 7px;
+  margin: 0 0 4px;
   overflow-wrap: anywhere;
   color: #172b4d;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .area-card > p {
-  min-height: 18px;
+  min-height: 16px;
   margin: 0;
   color: #8492a6;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .area-card-bottom {
@@ -387,19 +399,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 16px;
-  margin-top: 17px;
+  padding-top: 11px;
+  margin-top: 12px;
   border-top: 1px solid #edf1f6;
 }
 
 .area-type {
   display: inline-flex;
   align-items: center;
-  padding: 5px 10px;
+  padding: 4px 8px;
   border-radius: 20px;
   background: #eff6ff;
   color: #1d4ed8;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.3px;
 }
@@ -409,7 +421,7 @@
   align-items: center;
   gap: 5px;
   color: #2563eb;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -701,7 +713,13 @@
    RESPONSIVE DESIGN
 ======================================== */
 
-@media (max-width: 1100px) {
+@media (max-width: 1250px) {
+  .areas-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
   .areas-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -771,6 +789,109 @@
 
   .area-modal {
     padding: 19px;
+  }
+}
+
+/* ========================================
+   POLISHED AREAS DIRECTORY
+======================================== */
+
+.areas-header {
+  position: relative;
+  overflow: hidden;
+  padding: 23px 25px;
+  border: 1px solid #e5dcf8;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 90% 18%, rgba(224, 201, 255, 0.76), transparent 24%),
+    linear-gradient(120deg, #ffffff, #faf8ff 56%, #f5efff);
+  box-shadow: 0 9px 25px rgba(45, 28, 92, 0.055);
+}
+
+.areas-header::before {
+  position: absolute;
+  right: -40px;
+  bottom: -55px;
+  width: 150px;
+  height: 150px;
+  border: 25px solid rgba(118, 83, 214, 0.08);
+  border-radius: 50%;
+  content: "";
+}
+
+.areas-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+.areas-header h1 {
+  color: #292438;
+  font-size: 28px;
+  letter-spacing: -0.75px;
+}
+
+.areas-header-actions .primary-btn {
+  background: linear-gradient(135deg, #7653d6, #9b68e4);
+  box-shadow: 0 5px 13px rgba(118, 83, 214, 0.23);
+}
+
+.areas-header-actions .primary-btn:hover {
+  background: linear-gradient(135deg, #6843ca, #8b55d9);
+}
+
+.refresh-btn {
+  border-color: #ded3f2;
+  color: #7653d6;
+  box-shadow: 0 3px 9px rgba(63, 39, 112, 0.05);
+}
+
+.areas-grid {
+  gap: 14px;
+}
+
+.area-card {
+  border-color: #e8e2f2;
+  background: linear-gradient(145deg, #ffffff, #fdfcff);
+  box-shadow: 0 6px 16px rgba(45, 28, 92, 0.045);
+}
+
+.area-card::before {
+  background: linear-gradient(90deg, #7653d6, #df6aaa);
+}
+
+.area-card:hover {
+  border-color: #cbb8f2;
+  box-shadow: 0 12px 25px rgba(89, 58, 162, 0.12);
+}
+
+.area-card-icon {
+  background: #f0eaff;
+  color: #7653d6;
+}
+
+.area-card-actions button:first-child:hover {
+  border-color: #d9caf8;
+  background: #f2edff;
+  color: #7653d6;
+}
+
+.area-type {
+  background: #f2edff;
+  color: #6946c4;
+}
+
+.area-view {
+  color: #7653d6;
+}
+
+@media (max-width: 600px) {
+  .areas-header {
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  .areas-header h1 {
+    font-size: 23px;
   }
 }
 
