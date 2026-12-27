@@ -246,9 +246,24 @@
 
   .brand,
   .menu-label,
-  .sidebar-search-wrapper,
   .sidebar-bottom {
     display: none;
+  }
+
+  .sidebar-search-wrapper {
+    position: fixed;
+    right: 14px;
+    bottom: 70px;
+    left: 14px;
+    display: block;
+    margin: 0;
+    z-index: 110;
+  }
+
+  .sidebar-search-results {
+    top: auto;
+    bottom: calc(100% + 8px);
+    max-height: 55vh;
   }
 
   .nav-menu {
