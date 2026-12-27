@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Upload,
   Download,
-  Share2,
   FileDown,
   RefreshCw,
   CheckCircle2,
@@ -80,55 +79,110 @@ const getTodayDate = () => {
   ].join("-");
 };
 
-// TRANSACTION TIMESTAMP
+const getCurrentMonth = () => getTodayDate().slice(0, 7);
 
-const getTransactionTimestamp = (item) => {
-  const timestamp =
-    item.created_at ||
-    item.createdAt ||
-    item.timestamp ||
-    item.adjustment_datetime ||
-    item.date_created ||
-    item.updated_at;
+const getRecordDate = (value) => {
+  if (!value) return "";
 
-  if (timestamp) {
-    const date = new Date(timestamp);
+  if (value instanceof Date) {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, "0");
+    const day = String(value.getDate()).padStart(2, "0");
 
-    if (!Number.isNaN(date.getTime())) {
-      return date;
-    }
+    return `${year}-${month}-${day}`;
   }
 
-  // Use adjustment_date only if it contains a time too.
-  const adjustmentDate = String(
-    item.adjustment_date || ""
+  return String(value).slice(0, 10);
+};
+
+const buildMonthlyHistory = (adjustments, expenses, monthValue) => {
+  const [year, month] = monthValue.split("-").map(Number);
+
+  if (!year || !month || month < 1 || month > 12) {
+    return {
+      days: [],
+      totalSale: 0,
+      totalReceived: 0,
+      difference: 0,
+      totalExpense: 0,
+    };
+  }
+
+  const dailyTotals = {};
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = [
+      year,
+      String(month).padStart(2, "0"),
+      String(day).padStart(2, "0"),
+    ].join("-");
+
+    dailyTotals[date] = {
+      date,
+      sale: 0,
+      received: 0,
+      expense: 0,
+    };
+  }
+
+  adjustments.forEach((item) => {
+    const recordDate = getRecordDate(item.adjustment_date);
+    const amount = Number(item.amount || 0);
+
+    if (item.adjustment_type === "ADD" && dailyTotals[recordDate]) {
+      dailyTotals[recordDate].sale += amount;
+    } else if (
+      item.adjustment_type === "SUBTRACT" &&
+      dailyTotals[recordDate]
+    ) {
+      dailyTotals[recordDate].received += amount;
+    }
+  });
+
+  expenses.forEach((item) => {
+    const recordDate = getRecordDate(item.expense_date);
+
+    if (dailyTotals[recordDate]) {
+      dailyTotals[recordDate].expense += Number(item.amount || 0);
+    }
+  });
+
+  const days = Object.values(dailyTotals).reverse();
+  const totalSale = days.reduce((total, day) => total + day.sale, 0);
+  const totalReceived = days.reduce(
+    (total, day) => total + day.received,
+    0
+  );
+  const totalExpense = days.reduce(
+    (total, day) => total + day.expense,
+    0
   );
 
-  if (adjustmentDate.includes("T")) {
-    const date = new Date(adjustmentDate);
-
-    if (!Number.isNaN(date.getTime())) {
-      return date;
-    }
-  }
-
-  return null;
+  return {
+    days,
+    totalSale,
+    totalReceived,
+    difference: totalSale - totalReceived,
+    totalExpense,
+  };
 };
 
-// TRANSACTION TIME
+const formatMonthName = (monthValue) => {
+  const [year, month] = monthValue.split("-").map(Number);
 
-const getTransactionTime = (item) => {
-  const date = getTransactionTimestamp(item);
-
-  if (!date) return "-";
-
-  return date.toLocaleTimeString("en-PK", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
+  return new Date(year, month - 1, 1).toLocaleDateString("en-PK", {
+    month: "long",
+    year: "numeric",
   });
 };
+
+const formatMonthlyDate = (dateValue) =>
+  new Date(`${dateValue}T12:00:00`).toLocaleDateString("en-PK", {
+    day: "2-digit",
+    month: "short",
+    weekday: "short",
+  });
 
 // CREATE BUSINESS PDF
 
@@ -136,6 +190,7 @@ const createBusinessPdf = ({
   areas,
   shops,
   adjustments,
+  expenses,
   generatedAt,
 }) => {
   const doc = new jsPDF({
@@ -493,117 +548,64 @@ const createBusinessPdf = ({
     drawTable(shopHeaders, rows, shopWidths);
   }
 
-  // TODAY'S ADDED AND RECEIVED TRANSACTIONS
+  // RUNNING MONTHLY HISTORY (same data and layout as the main dashboard)
 
-  const today = getTodayDate();
-
-  const todayAdjustments = adjustments.filter(
-    (item) =>
-      String(item.adjustment_date || "").slice(0, 10) === today
+  const currentMonth = getCurrentMonth();
+  const monthlyHistory = buildMonthlyHistory(
+    adjustments,
+    expenses,
+    currentMonth
   );
 
-  const getTodayTransactionRows = (type) => {
-    return todayAdjustments
-      .filter(
-        (item) =>
-          String(item.adjustment_type || "").toUpperCase() === type
-      )
-      .sort((a, b) => {
-        const dateA = getTransactionTimestamp(a);
-        const dateB = getTransactionTimestamp(b);
+  drawSectionTitle(
+    `Running Monthly History - ${formatMonthName(currentMonth)}`
+  );
 
-        return (
-          (dateB?.getTime() || 0) -
-          (dateA?.getTime() || 0)
-        );
-      })
-      .map((item, index) => {
-        const shop = shops.find(
-          (entry) =>
-            String(entry.id) === String(item.shop_id)
-        );
+  const monthlyCardGap = 4;
+  const monthlyCardWidth = (contentWidth - monthlyCardGap * 3) / 4;
+  const monthlyCardHeight = 18;
+  const monthlyStats = [
+    ["Total Sale", monthlyHistory.totalSale],
+    ["Total Received", monthlyHistory.totalReceived],
+    ["Difference", monthlyHistory.difference],
+    ["Monthly Expense", monthlyHistory.totalExpense],
+  ];
 
-        return [
-          String(index + 1),
-          shop?.shop_name || "Unknown Shop",
-          getTransactionTime(item),
-          formatRupees(
-            item.amount || item.adjustment_amount || 0
-          ),
-        ];
-      });
-  };
+  checkPage(monthlyCardHeight + 8);
 
-  // DRAW TODAY'S TRANSACTION SECTION
+  monthlyStats.forEach(([label, value], index) => {
+    const x = margin + index * (monthlyCardWidth + monthlyCardGap);
 
-  const drawTodayTransactionSection = (
-    title,
-    type,
-    color
-  ) => {
-    checkPage(25);
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(x, y, monthlyCardWidth, monthlyCardHeight, 2, 2, "FD");
 
-    doc.setFillColor(...color.background);
-    doc.rect(margin, y, contentWidth, 9, "F");
-
-    doc.setFillColor(...color.text);
-    doc.rect(margin, y, 1.5, 9, "F");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(100, 116, 139);
+    doc.text(label, x + 3, y + 5);
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...color.text);
+    doc.setFontSize(9);
+    doc.setTextColor(30, 64, 175);
+    doc.text(formatRupees(value), x + 3, y + 12);
+  });
 
-    doc.text(title, margin + 4, y + 6);
+  y += monthlyCardHeight + 5;
 
-    y += 13;
+  const monthlyRows = monthlyHistory.days.map((day) => [
+    formatMonthlyDate(day.date),
+    formatRupees(day.sale),
+    formatRupees(day.received),
+    formatRupees(day.sale - day.received),
+    formatRupees(day.expense),
+  ]);
 
-    const rows = getTodayTransactionRows(type);
-
-    drawTable(
-      [
-        "#",
-        "Shop Name",
-        "Transaction Time",
-        "Amount",
-      ],
-      rows,
-      [15, 110, 70, 82]
-    );
-  };
-
-  // TODAY'S ADDED - RED
-
-  drawTodayTransactionSection(
-    "Today's Added",
-    "ADD",
-    {
-      background: [254, 226, 226],
-      text: [220, 38, 38],
-    }
+  drawTable(
+    ["Date", "Sale", "Received", "Difference", "Daily Expense"],
+    monthlyRows,
+    [55, 55, 55, 55, 57]
   );
-
-  // TODAY'S RECEIVED - PURPLE
-
-  drawTodayTransactionSection(
-    "Today's Received",
-    "SUBTRACT",
-    {
-      background: [237, 233, 254],
-      text: [118, 83, 214],
-    }
-  );
-
-  // TODAY'S TRANSACTION COUNTS
-
-  const todayAddedCount = todayAdjustments.filter(
-    (item) =>
-      String(item.adjustment_type || "").toUpperCase() === "ADD"
-  ).length;
-
-  const todayReceivedCount = todayAdjustments.filter(
-    (item) =>
-      String(item.adjustment_type || "").toUpperCase() === "SUBTRACT"
-  ).length;
 
   // OVERALL SUMMARY
 
@@ -630,7 +632,7 @@ const createBusinessPdf = ({
   doc.setFontSize(8);
 
   doc.text(
-    `Areas: ${areas.length}  |  Shops: ${shops.length}  |  Today's Added: ${todayAddedCount}  |  Today's Received: ${todayReceivedCount}  |  Total Unpaid: ${formatRupees(totalUnpaid)}`,
+    `Areas: ${areas.length}  |  Shops: ${shops.length}  |  Monthly Sale: ${formatRupees(monthlyHistory.totalSale)}  |  Monthly Received: ${formatRupees(monthlyHistory.totalReceived)}  |  Total Unpaid: ${formatRupees(totalUnpaid)}`,
     margin + 4,
     y + 13
   );
@@ -860,9 +862,6 @@ export default function Documents() {
 
   const [loading, setLoading] = useState("");
   const [message, setMessage] = useState(null);
-  const [shareOpen, setShareOpen] = useState(false);
-  const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [shareType, setShareType] = useState("pdf");
 
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState("");
   const [previewLoading, setPreviewLoading] = useState(true);
@@ -875,10 +874,11 @@ export default function Documents() {
   // GET REPORT DATA
 
   const getReport = async () => {
-    const [areas, shops, adjustments] = await Promise.all([
+    const [areas, shops, adjustments, expenses] = await Promise.all([
       db.areas.toArray(),
       db.shops.toArray(),
       db.adjustments.toArray(),
+      db.expenses.toArray(),
     ]);
 
     const generatedAt = new Date().toLocaleString("en-PK", {
@@ -890,6 +890,7 @@ export default function Documents() {
       areas,
       shops,
       adjustments,
+      expenses,
       generatedAt,
     };
   };
@@ -930,10 +931,11 @@ export default function Documents() {
       try {
         setPreviewLoading(true);
 
-        const [areas, shops, adjustments] = await Promise.all([
+        const [areas, shops, adjustments, expenses] = await Promise.all([
           db.areas.toArray(),
           db.shops.toArray(),
           db.adjustments.toArray(),
+          db.expenses.toArray(),
         ]);
 
         const generatedAt = new Date().toLocaleString("en-PK", {
@@ -945,6 +947,7 @@ export default function Documents() {
           areas,
           shops,
           adjustments,
+          expenses,
           generatedAt,
         });
 
@@ -1113,89 +1116,6 @@ export default function Documents() {
     }
   };
 
-  // WHATSAPP SHARE
-
-  const handleWhatsAppShare = async () => {
-    const number = whatsappNumber.replace(/\D/g, "");
-
-    if (number.length < 8 || number.length > 15) {
-      showMessage(
-        "error",
-        "Please enter a valid WhatsApp number with country code, e.g. 923001234567."
-      );
-
-      return;
-    }
-
-    const whatsappWindow = window.open("about:blank", "_blank");
-
-    try {
-      setLoading("share");
-      setMessage(null);
-
-      let fileName = "";
-      let messageText = "";
-
-      if (shareType === "pdf") {
-        const report = await getReport();
-        const pdfBlob = await createPdfBlob(report);
-
-        updatePdfPreview(pdfBlob);
-
-        fileName = `miss-noori-overall-report-${getTodayDate()}.pdf`;
-
-        downloadBlob(pdfBlob, fileName);
-
-        messageText =
-          "Miss Noori Overall Business Report PDF. Please find the downloaded file attached.";
-      } else {
-        const backup = await exportLocalBackup();
-
-        const jsonBlob = new Blob(
-          [JSON.stringify(backup, null, 2)],
-          { type: "application/json" }
-        );
-
-        fileName = `miss-noori-backup-${getTodayDate()}.json`;
-
-        downloadBlob(jsonBlob, fileName);
-
-        messageText =
-          "Miss Noori complete database backup. Please find the downloaded JSON file attached.";
-      }
-
-      const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(
-        messageText
-      )}`;
-
-      if (whatsappWindow) {
-        whatsappWindow.location.href = whatsappUrl;
-      } else {
-        window.location.href = whatsappUrl;
-      }
-
-      setShareOpen(false);
-      setWhatsappNumber("");
-
-      showMessage(
-        "success",
-        `${fileName} downloaded and WhatsApp chat opened. Attach the downloaded file in that chat and press Send.`
-      );
-    } catch (error) {
-      whatsappWindow?.close();
-
-      console.error("WhatsApp sharing error:", error);
-
-      showMessage(
-        "error",
-        error.message ||
-          "Could not prepare WhatsApp document."
-      );
-    } finally {
-      setLoading("");
-    }
-  };
-
   return (
     <div className="documents-page">
       <div className="documents-heading">
@@ -1234,7 +1154,7 @@ export default function Documents() {
               <p>
                 Preview your complete business report below.
                 It includes areas, shops, Unpaid balances and
-                today's Added and Received transactions.
+                the running monthly business history.
               </p>
             </div>
           </div>
@@ -1258,17 +1178,6 @@ export default function Documents() {
                 : "Download PDF"}
             </button>
 
-            <button
-              className="document-whatsapp-btn"
-              onClick={() => {
-                setShareType("pdf");
-                setShareOpen(true);
-              }}
-              disabled={Boolean(loading)}
-            >
-              <Share2 size={16} />
-              Share on WhatsApp
-            </button>
           </div>
 
           {/* PDF PREVIEW */}
@@ -1351,18 +1260,6 @@ export default function Documents() {
             </button>
 
             <button
-              className="document-whatsapp-btn"
-              onClick={() => {
-                setShareType("json");
-                setShareOpen(true);
-              }}
-              disabled={Boolean(loading)}
-            >
-              <Share2 size={16} />
-              Share Backup on WhatsApp
-            </button>
-
-            <button
               className="backup-import-btn"
               onClick={handleImportClick}
               disabled={Boolean(loading)}
@@ -1398,89 +1295,6 @@ export default function Documents() {
           </div>
         </div>
       </div>
-
-      {/* WHATSAPP MODAL */}
-
-      {shareOpen && (
-        <div
-          className="whatsapp-modal-overlay"
-          onClick={() => setShareOpen(false)}
-        >
-          <div
-            className="whatsapp-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="whatsapp-share-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="whatsapp-modal-header">
-              <div>
-                <h2 id="whatsapp-share-title">
-                  Share on WhatsApp
-                </h2>
-
-                <p>
-                  {shareType === "pdf"
-                    ? "Share the Overall PDF report."
-                    : "Share the complete JSON database backup."}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                className="whatsapp-modal-close"
-                onClick={() => setShareOpen(false)}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-
-            <label htmlFor="whatsapp-number">
-              WhatsApp Number
-            </label>
-
-            <input
-              id="whatsapp-number"
-              type="tel"
-              inputMode="numeric"
-              placeholder="923001234567"
-              value={whatsappNumber}
-              onChange={(event) =>
-                setWhatsappNumber(event.target.value)
-              }
-            />
-
-            <small className="whatsapp-number-hint">
-              Enter country code without + or spaces.
-              Example: 923001234567
-            </small>
-
-            <button
-              type="button"
-              className="whatsapp-continue-btn"
-              onClick={handleWhatsAppShare}
-              disabled={Boolean(loading)}
-            >
-              {loading === "share" ? (
-                <RefreshCw className="spin" size={17} />
-              ) : (
-                <Share2 size={17} />
-              )}
-
-              {loading === "share"
-                ? "Preparing File..."
-                : "Continue to WhatsApp"}
-            </button>
-
-            <p className="whatsapp-modal-note">
-              The file will be downloaded and the selected
-              WhatsApp chat will open. Attach the downloaded
-              file in the chat and press Send.
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
