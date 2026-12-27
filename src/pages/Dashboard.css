@@ -65,6 +65,22 @@
   cursor: not-allowed;
 }
 
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dashboard-header-actions .dashboard-refresh-btn {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.dashboard-logout-btn {
+  color: #7653d6;
+}
+
 .dashboard-spin {
   animation: dashboard-rotate 1s linear infinite;
 }
@@ -1227,7 +1243,9 @@
 }
 
 .dashboard-header {
-  position: relative;
+  position: sticky;
+  top: 12px;
+  z-index: 20;
   overflow: hidden;
   padding: 25px 26px;
   border: 1px solid #e9e0ff;

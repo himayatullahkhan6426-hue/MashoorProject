@@ -42,6 +42,132 @@
   color: #9294a5;
 }
 
+.sidebar-search-wrapper {
+  position: relative;
+  margin: -14px 0 25px;
+}
+
+.sidebar-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 11px;
+  color: #999bad;
+  background: #f7f8fc;
+  border: 1px solid #ececf2;
+  border-radius: 9px;
+}
+
+.sidebar-search-box input {
+  width: 100%;
+  min-width: 0;
+  color: #20243a;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 12px;
+}
+
+.sidebar-search-box input::placeholder {
+  color: #999bad;
+}
+
+.sidebar-search-spinner {
+  flex-shrink: 0;
+  animation: sidebar-search-spin 1s linear infinite;
+}
+
+@keyframes sidebar-search-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sidebar-search-clear {
+  display: flex;
+  padding: 1px;
+  color: #999bad;
+  background: transparent;
+  border: 0;
+}
+
+.sidebar-search-clear:hover {
+  color: #db2777;
+}
+
+.sidebar-search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  max-height: 330px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #e8edf5;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(30, 41, 59, 0.15);
+  z-index: 110;
+}
+
+.sidebar-search-message {
+  padding: 16px 12px;
+  color: #77798d;
+  font-size: 12px;
+  text-align: center;
+}
+
+.sidebar-search-error {
+  color: #dc2626;
+}
+
+.sidebar-search-result {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 9px;
+  padding: 10px 11px;
+  color: #7653d6;
+  background: #fff;
+  border: 0;
+  border-bottom: 1px solid #f0f1f5;
+  text-align: left;
+}
+
+.sidebar-search-result:last-child {
+  border-bottom: 0;
+}
+
+.sidebar-search-result:hover {
+  background: #fff5f9;
+  color: #db2777;
+}
+
+.sidebar-search-result > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.sidebar-search-result strong,
+.sidebar-search-result small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-search-result strong {
+  color: #20243a;
+  font-size: 12px;
+}
+
+.sidebar-search-result small {
+  color: #9294a5;
+  font-size: 10px;
+}
+
 .menu-label {
   font-size: 10px;
   font-weight: 700;
@@ -120,6 +246,7 @@
 
   .brand,
   .menu-label,
+  .sidebar-search-wrapper,
   .sidebar-bottom {
     display: none;
   }

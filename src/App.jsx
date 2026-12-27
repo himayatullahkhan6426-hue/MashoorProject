@@ -10,7 +10,6 @@ import {
 import { AuthProvider, useAuth } from "./context/AuthContext";
 
 import Sidebar from "./components/Sidebar";
-import Header from "./components/Header";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -40,15 +39,11 @@ function ProtectedRoute() {
 }
 
 function MainLayout() {
-  const { user } = useAuth();
-
   return (
     <div className="app-layout">
       <Sidebar />
 
       <main className="main-content">
-        <Header user={user} />
-
         <div className="page-content">
           <Outlet />
         </div>

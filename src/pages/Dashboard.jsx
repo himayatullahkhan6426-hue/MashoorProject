@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MapPin,
   Store,
@@ -14,10 +15,12 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   CalendarDays,
+  LogOut,
 } from "lucide-react";
 
 import db from "../database/localDb";
 import { getLocalShops } from "../services/localShopStorage";
+import { useAuth } from "../context/AuthContext";
 
 import "./Dashboard.css";
 
@@ -234,6 +237,8 @@ function formatDayDate(dateValue) {
 // ==========================================
 
 function Dashboard() {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const [stats, setStats] = useState({
     totalAreas: 0,
     totalShops: 0,
@@ -256,6 +261,11 @@ function Dashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  function handleLogout() {
+    logout();
+    navigate("/login", { replace: true });
+  }
 
   async function loadDashboard() {
     try {
@@ -748,18 +758,31 @@ function Dashboard() {
           <p>Your business overview at a glance.</p>
         </div>
 
-        <button
-          type="button"
-          className="dashboard-refresh-btn"
-          onClick={loadDashboard}
-          disabled={loading}
-        >
-          <RefreshCw
-            size={17}
-            className={loading ? "dashboard-spin" : ""}
-          />
-          <span>Refresh</span>
-        </button>
+        <div className="dashboard-header-actions">
+          <button
+            type="button"
+            className="dashboard-refresh-btn"
+            onClick={loadDashboard}
+            disabled={loading}
+            title="Refresh dashboard"
+            aria-label="Refresh dashboard"
+          >
+            <RefreshCw
+              size={17}
+              className={loading ? "dashboard-spin" : ""}
+            />
+          </button>
+
+          <button
+            type="button"
+            className="dashboard-refresh-btn dashboard-logout-btn"
+            onClick={handleLogout}
+            title="Logout"
+            aria-label="Logout"
+          >
+            <LogOut size={17} />
+          </button>
+        </div>
       </div>
 
       {error && (
