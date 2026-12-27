@@ -1118,14 +1118,6 @@ export default function Documents() {
 
   return (
     <div className="documents-page">
-      <div className="documents-heading">
-        <div>
-          <h1>Documents</h1>
-          <p>
-            Manage your business reports and database backups
-          </p>
-        </div>
-      </div>
 
       {message && (
         <div className={`documents-message ${message.type}`}>
@@ -1150,12 +1142,7 @@ export default function Documents() {
               </div>
 
               <h3>Overall Business Report</h3>
-
-              <p>
-                Preview your complete business report below.
-                It includes areas, shops, Unpaid balances and
-                the running monthly business history.
-              </p>
+              
             </div>
           </div>
 
