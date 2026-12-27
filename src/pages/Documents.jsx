@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Upload,
   Download,
@@ -76,6 +77,18 @@ const getTodayDate = () => {
     now.getFullYear(),
     String(now.getMonth() + 1).padStart(2, "0"),
     String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+};
+
+const getCurrentWeekStart = () => {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - date.getDay());
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
   ].join("-");
 };
 
@@ -859,6 +872,8 @@ function PdfMobilePreview({ url }) {
 export default function Documents() {
   const fileInputRef = useRef(null);
   const pdfPreviewUrlRef = useRef(null);
+  const weeklyBackupTriggeredRef = useRef(false);
+  const [searchParams] = useSearchParams();
 
   const [loading, setLoading] = useState("");
   const [message, setMessage] = useState(null);
@@ -1115,6 +1130,59 @@ export default function Documents() {
       setLoading("");
     }
   };
+
+  const handleWeeklyBackup = async () => {
+    try {
+      setLoading("weekly-backup");
+      setMessage(null);
+
+      const report = await getReport();
+      const pdfBlob = await createPdfBlob(report);
+
+      updatePdfPreview(pdfBlob);
+      downloadBlob(
+        pdfBlob,
+        `miss-noori-weekly-report-${getTodayDate()}.pdf`
+      );
+
+      const backup = await exportLocalBackup();
+      downloadBackup(
+        backup,
+        `miss-noori-weekly-backup-${getTodayDate()}.json`
+      );
+
+      await db.appSettings.put({
+        key: "weekly-backup",
+        lastCompletedWeek: getCurrentWeekStart(),
+        completedAt: new Date().toISOString(),
+      });
+
+      showMessage(
+        "success",
+        "Weekly JSON backup and PDF report downloaded successfully. Keep the JSON file somewhere safe."
+      );
+    } catch (error) {
+      console.error("Weekly backup error:", error);
+      showMessage(
+        "error",
+        error.message || "Could not create the weekly backup."
+      );
+    } finally {
+      setLoading("");
+    }
+  };
+
+  useEffect(() => {
+    if (
+      searchParams.get("weekly-backup") !== "1" ||
+      weeklyBackupTriggeredRef.current
+    ) {
+      return;
+    }
+
+    weeklyBackupTriggeredRef.current = true;
+    handleWeeklyBackup();
+  }, [searchParams]);
 
   return (
     <div className="documents-page">

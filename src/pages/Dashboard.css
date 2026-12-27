@@ -103,6 +103,55 @@
   font-size: 13px;
 }
 
+.weekly-backup-reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  margin: -8px 0 18px;
+  background: #f5f1ff;
+  border: 1px solid #ded3f2;
+  border-radius: 12px;
+}
+
+.weekly-backup-reminder strong {
+  color: #4c2d97;
+  font-size: 13px;
+}
+
+.weekly-backup-reminder p {
+  margin: 4px 0 0;
+  color: #756d84;
+  font-size: 12px;
+}
+
+.weekly-backup-reminder button {
+  flex-shrink: 0;
+  padding: 10px 13px;
+  color: #fff;
+  background: #7653d6;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.weekly-backup-reminder button:hover {
+  background: #6843ca;
+}
+
+@media (max-width: 520px) {
+  .weekly-backup-reminder {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .weekly-backup-reminder button {
+    width: 100%;
+  }
+}
+
 /* OVERVIEW GRID */
 
 .dashboard-overview {

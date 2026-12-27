@@ -42,6 +42,18 @@ function getCurrentMonth() {
   return getTodayDate().slice(0, 7);
 }
 
+function getCurrentWeekStart() {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - date.getDay());
+
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
+
 function getRecordDate(value) {
   if (!value) return "";
 
@@ -261,10 +273,15 @@ function Dashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [weeklyBackupDue, setWeeklyBackupDue] = useState(false);
 
   function handleLogout() {
     logout();
     navigate("/login", { replace: true });
+  }
+
+  function openWeeklyBackup() {
+    navigate("/documents?weekly-backup=1");
   }
 
   async function loadDashboard() {
@@ -274,11 +291,12 @@ function Dashboard() {
 
       const today = getTodayDate();
 
-      const [areas, shops, adjustments, expenses] = await Promise.all([
+      const [areas, shops, adjustments, expenses, weeklyBackup] = await Promise.all([
         db.areas.toArray(),
         getLocalShops(),
         db.adjustments.toArray(),
         db.expenses.toArray(),
+        db.appSettings.get("weekly-backup"),
       ]);
 
       const activeAreas = areas.filter(
@@ -352,6 +370,9 @@ function Dashboard() {
 
       setTodayAdded(addedRecords.map(addShopName));
       setTodayPayments(receivedRecords.map(addShopName));
+      setWeeklyBackupDue(
+        weeklyBackup?.lastCompletedWeek !== getCurrentWeekStart()
+      );
 
       // All historical records are retained for monthly reports.
       setAllAdjustments(adjustments);
@@ -789,6 +810,21 @@ function Dashboard() {
         <div className="dashboard-error">
           {error}
         </div>
+      )}
+
+      {weeklyBackupDue && (
+        <section className="weekly-backup-reminder">
+          <div>
+            <strong>Weekly backup due</strong>
+            <p>
+              Download this week's JSON backup and PDF report.
+            </p>
+          </div>
+
+          <button type="button" onClick={openWeeklyBackup}>
+            Download JSON + PDF
+          </button>
+        </section>
       )}
 
       {/* BUSINESS OVERVIEW */}
