@@ -549,19 +549,42 @@
 }
 
 @media (max-width: 768px) {
+  .pdf-document-card {
+    padding: 0;
+  }
+
+  .pdf-preview-section {
+    width: calc(100% + 28px);
+    margin-left: -14px;
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
   .pdf-js-preview {
     min-height: calc(100vh - 230px);
-    padding: 8px;
+    padding: 8px 0;
     border-radius: 8px;
   }
 
   .pdf-preview-section {
-    width: 100%;
     min-width: 0;
     overflow: hidden;
   }
 
   .pdf-preview-frame {
     display: none;
+  }
+
+  .pdf-js-pages canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .pdf-preview-section {
+    width: calc(100% + 22px);
+    margin-left: -11px;
   }
 }

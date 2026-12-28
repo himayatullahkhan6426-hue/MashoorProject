@@ -794,9 +794,13 @@ function PdfMobilePreview({ url, onDownload, downloadLoading }) {
             throw new Error("Could not render PDF page.");
           }
 
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = "high";
+
+          const minimumPixelRatio = window.innerWidth <= 768 ? 2.5 : 1;
           const pixelRatio = Math.min(
-            Math.max(window.devicePixelRatio || 1, 1),
-            3
+            Math.max(window.devicePixelRatio || 1, minimumPixelRatio),
+            4
           );
 
           canvas.width = Math.floor(
@@ -1262,18 +1266,9 @@ export default function Documents() {
 
           <div className="pdf-preview-section">
             <div className="pdf-preview-heading">
-              <div>
-                <Eye size={17} />
-                <span>PDF Preview</span>
-              </div>
-
               <strong className="pdf-preview-title">
                 Overall Business Report
               </strong>
-
-              <span className="pdf-preview-format">
-                A4 Landscape
-              </span>
             </div>
 
             {previewLoading && (
