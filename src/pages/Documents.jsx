@@ -894,12 +894,6 @@ function PdfMobilePreview({ url, onDownload, downloadLoading }) {
         </button>
       </div>
 
-      <iframe
-        className="pdf-native-frame"
-        src={url}
-        title="Overall Business Report PDF"
-      />
-
       {loading && (
         <div className="pdf-preview-status">
           <RefreshCw className="spin" size={24} />
