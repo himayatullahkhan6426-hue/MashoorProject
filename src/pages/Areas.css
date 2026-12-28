@@ -798,15 +798,18 @@
 
 .areas-header {
   position: sticky;
-  top: 12px;
-  z-index: 20;
+  top: 0;
+  z-index: 100;
+  height: 118px;
+  min-height: 118px;
+  isolation: isolate;
+  background: #fbfaff !important;
+  transition: none;
   overflow: hidden;
   padding: 23px 25px;
   border: 1px solid #e5dcf8;
   border-radius: 18px;
-  background:
-    radial-gradient(circle at 90% 18%, rgba(224, 201, 255, 0.76), transparent 24%),
-    linear-gradient(120deg, #ffffff, #faf8ff 56%, #f5efff);
+  background: #fbfaff !important;
   box-shadow: 0 9px 25px rgba(45, 28, 92, 0.055);
 }
 
@@ -888,6 +891,8 @@
 
 @media (max-width: 600px) {
   .areas-header {
+    height: 160px;
+    min-height: 160px;
     padding: 18px;
     border-radius: 15px;
   }

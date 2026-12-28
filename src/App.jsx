@@ -17,6 +17,7 @@ import Areas from "./pages/Areas";
 import AreaShops from "./pages/AreaShops";
 import ShopDashboard from "./pages/ShopDashboard";
 import Documents from "./pages/Documents";
+import Search from "./pages/Search";
 
 import "./index.css";
 
@@ -67,6 +68,7 @@ function App() {
               <Route path="/areas/:areaId/shops" element={<AreaShops />} />
               <Route path="/area/:shopId" element={<ShopDashboard />} />
               <Route path="/documents" element={<Documents />} />
+              <Route path="/search" element={<Search />} />
               
             </Route>
           </Route>
