@@ -892,17 +892,13 @@ function PdfMobilePreview({ url, onDownload, downloadLoading }) {
             <FileDown size={20} />
           )}
         </button>
-
-        <button
-          type="button"
-          className="pdf-preview-fullscreen-btn"
-          onClick={toggleFullscreen}
-          title={isFullscreen ? "Exit full screen" : "Open full screen"}
-          aria-label={isFullscreen ? "Exit full screen" : "Open full screen"}
-        >
-          {isFullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
-        </button>
       </div>
+
+      <iframe
+        className="pdf-native-frame"
+        src={url}
+        title="Overall Business Report PDF"
+      />
 
       {loading && (
         <div className="pdf-preview-status">

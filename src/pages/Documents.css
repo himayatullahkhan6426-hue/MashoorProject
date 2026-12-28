@@ -538,6 +538,15 @@
   margin-left: auto;
 }
 
+.pdf-native-frame {
+  display: none;
+  width: 100%;
+  height: calc(100vh - 300px);
+  min-height: 520px;
+  border: 0;
+  background: #ffffff;
+}
+
 .pdf-js-preview:fullscreen {
   width: 100vw;
   height: 100vh;
@@ -579,6 +588,14 @@
   .pdf-js-pages canvas {
     width: 100% !important;
     max-width: 100% !important;
+  }
+
+  .pdf-js-pages {
+    display: none;
+  }
+
+  .pdf-native-frame {
+    display: block;
   }
 }
 
