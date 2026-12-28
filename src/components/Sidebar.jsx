@@ -1,7 +1,7 @@
 import {
   LayoutDashboard,
   MapPin,
-  FileText,
+  FileDown,
   Sparkles,
   Search,
 } from "lucide-react";
@@ -12,7 +12,7 @@ import "./Sidebar.css";
 const menuItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
   { name: "Add", path: "/areas", icon: MapPin },
-  { name: "Download Data", path: "/documents", icon: FileText },
+  { name: "Download", path: "/documents", icon: FileDown },
   { name: "Search", path: "/search", icon: Search },
 ];
 

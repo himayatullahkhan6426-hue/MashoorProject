@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Eye,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 import * as pdfjsLib from "pdfjs-dist";
@@ -690,11 +692,40 @@ const createBusinessPdf = ({
 
 // PDF.JS MOBILE + DESKTOP PREVIEW
 
-function PdfMobilePreview({ url }) {
+function PdfMobilePreview({ url, onDownload, downloadLoading }) {
   const containerRef = useRef(null);
+  const previewRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement === previewRef.current);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener(
+        "fullscreenchange",
+        handleFullscreenChange
+      );
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement === previewRef.current) {
+        await document.exitFullscreen();
+      } else if (previewRef.current?.requestFullscreen) {
+        await previewRef.current.requestFullscreen();
+      }
+    } catch (fullscreenError) {
+      console.error("PDF fullscreen error:", fullscreenError);
+    }
+  };
 
   useEffect(() => {
     if (!url) return;
@@ -747,10 +778,7 @@ function PdfMobilePreview({ url }) {
             scale: 1,
           });
 
-          const availableWidth = Math.max(
-            280,
-            container.clientWidth - 20
-          );
+          const availableWidth = Math.max(280, container.clientWidth);
 
           const scale =
             availableWidth / baseViewport.width;
@@ -767,8 +795,8 @@ function PdfMobilePreview({ url }) {
           }
 
           const pixelRatio = Math.min(
-            window.devicePixelRatio || 1,
-            2
+            Math.max(window.devicePixelRatio || 1, 1),
+            3
           );
 
           canvas.width = Math.floor(
@@ -779,7 +807,7 @@ function PdfMobilePreview({ url }) {
             viewport.height * pixelRatio
           );
 
-          canvas.style.width = "100%";
+          canvas.style.width = `${viewport.width}px`;
           canvas.style.height = "auto";
           canvas.style.display = "block";
           canvas.style.marginBottom = "14px";
@@ -844,7 +872,34 @@ function PdfMobilePreview({ url }) {
   }, [url]);
 
   return (
-    <div className="pdf-js-preview">
+    <div className="pdf-js-preview" ref={previewRef}>
+      <div className="pdf-preview-controls">
+        <button
+          type="button"
+          className="pdf-preview-download-btn"
+          onClick={onDownload}
+          disabled={Boolean(downloadLoading)}
+          title="Download PDF"
+          aria-label="Download PDF"
+        >
+          {downloadLoading === "pdf" ? (
+            <RefreshCw className="spin" size={20} />
+          ) : (
+            <FileDown size={20} />
+          )}
+        </button>
+
+        <button
+          type="button"
+          className="pdf-preview-fullscreen-btn"
+          onClick={toggleFullscreen}
+          title={isFullscreen ? "Exit full screen" : "Open full screen"}
+          aria-label={isFullscreen ? "Exit full screen" : "Open full screen"}
+        >
+          {isFullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
+        </button>
+      </div>
+
       {loading && (
         <div className="pdf-preview-status">
           <RefreshCw className="spin" size={24} />
@@ -1203,38 +1258,6 @@ export default function Documents() {
         {/* OVERALL PDF */}
 
         <div className="document-card pdf-document-card">
-          <div className="pdf-document-heading">
-            <div>
-              <div className="pdf-title-icon">
-                <FileDown size={25} />
-              </div>
-
-              <h3>Overall Business Report</h3>
-              
-            </div>
-          </div>
-
-          {/* PDF ACTION BUTTONS */}
-
-          <div className="document-card-actions pdf-actions">
-            <button
-              className="document-primary-btn"
-              onClick={handlePdf}
-              disabled={Boolean(loading)}
-            >
-              {loading === "pdf" ? (
-                <RefreshCw className="spin" size={16} />
-              ) : (
-                <FileDown size={16} />
-              )}
-
-              {loading === "pdf"
-                ? "Preparing PDF..."
-                : "Download PDF"}
-            </button>
-
-          </div>
-
           {/* PDF PREVIEW */}
 
           <div className="pdf-preview-section">
@@ -1243,6 +1266,10 @@ export default function Documents() {
                 <Eye size={17} />
                 <span>PDF Preview</span>
               </div>
+
+              <strong className="pdf-preview-title">
+                Overall Business Report
+              </strong>
 
               <span className="pdf-preview-format">
                 A4 Landscape
@@ -1273,7 +1300,11 @@ export default function Documents() {
             )}
 
             {pdfPreviewUrl && !previewLoading && (
-              <PdfMobilePreview url={pdfPreviewUrl} />
+              <PdfMobilePreview
+                url={pdfPreviewUrl}
+                onDownload={handlePdf}
+                downloadLoading={loading}
+              />
             )}
           </div>
         </div>
@@ -1290,9 +1321,7 @@ export default function Documents() {
               <h3>Database Backup</h3>
 
               <p>
-                Export your complete database or merge a
-                previously exported backup. Existing records
-                will never be replaced or deleted.
+                Download a full JSON backup or import an existing one.
               </p>
             </div>
           </div>
@@ -1343,9 +1372,7 @@ export default function Documents() {
             <AlertCircle size={17} />
 
             <p>
-              Import uses safe merge. Only missing records
-              are added. Your existing areas, shops, Unpaid
-              balances and adjustment history are preserved.
+              Safe merge keeps your existing records unchanged.
             </p>
           </div>
         </div>
