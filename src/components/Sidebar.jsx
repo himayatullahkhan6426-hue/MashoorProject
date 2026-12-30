@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
 import "./Sidebar.css";
 
 const menuItems = [
@@ -50,6 +51,8 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebar-bottom">
+        <ThemeToggle />
+
         <div className="business-card">
           <Sparkles size={20} />
           <p>Miss Noori</p>

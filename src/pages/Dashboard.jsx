@@ -21,6 +21,7 @@ import {
 import db from "../database/localDb";
 import { getLocalShops } from "../services/localShopStorage";
 import { useAuth } from "../context/AuthContext";
+import ThemeToggle from "../components/ThemeToggle";
 
 import "./Dashboard.css";
 
@@ -780,6 +781,8 @@ function Dashboard() {
         </div>
 
         <div className="dashboard-header-actions">
+          <ThemeToggle compact />
+
           <button
             type="button"
             className="dashboard-refresh-btn"

@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider } from "./context/ThemeContext";
 
 import Sidebar from "./components/Sidebar";
 
@@ -55,31 +56,33 @@ function MainLayout() {
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route element={<MainLayout />}>
-            
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/areas" element={<Areas />} />
-              <Route path="/areas/:areaId/shops" element={<AreaShops />} />
-              <Route path="/area/:shopId" element={<ShopDashboard />} />
-              <Route path="/documents" element={<Documents />} />
-              <Route path="/search" element={<Search />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<MainLayout />}>
               
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/areas" element={<Areas />} />
+                <Route path="/areas/:areaId/shops" element={<AreaShops />} />
+                <Route path="/area/:shopId" element={<ShopDashboard />} />
+                <Route path="/documents" element={<Documents />} />
+                <Route path="/search" element={<Search />} />
+                
+              </Route>
             </Route>
-          </Route>
 
-          <Route
-            path="*"
-            element={<Navigate to="/" replace />}
-          />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            <Route
+              path="*"
+              element={<Navigate to="/" replace />}
+            />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

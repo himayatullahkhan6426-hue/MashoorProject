@@ -27,6 +27,17 @@
     />
 
     <link rel="manifest" href="/manifest.webmanifest" />
+
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("app-theme");
+          if (t === "dark" || t === "light") {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body>
